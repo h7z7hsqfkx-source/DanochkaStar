@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Tutor</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Code Tutor</h1>
+    <p class="subtitle">AI-тьютор по программированию на базе OpenRouter</p>
+  </header>
+
+  <main class="container">
+    <section class="controls" aria-label="Параметры задачи">
+      <div class="field">
+        <label for="topic">Тема</label>
+        <input
+          id="topic"
+          type="text"
+          placeholder="например: сортировки, рекурсия, ООП"
+          value=""
+        />
+      </div>
+
+      <div class="field">
+        <label for="difficulty">Сложность</label>
+        <select id="difficulty">
+          <option value="лёгкая">лёгкая</option>
+          <option value="средняя" selected>средняя</option>
+          <option value="сложная">сложная</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="language">Язык</label>
+        <input
+          id="language"
+          type="text"
+          placeholder="Python"
+          value="Python"
+        />
+      </div>
+
+      <button id="new-task-btn" class="primary">Новая задача</button>
+    </section>
+
+    <section id="task-card" class="card">
+      <h2 id="task-title">Задача</h2>
+      <div class="meta">
+        <span class="tag" id="task-language">—</span>
+      </div>
+      <p id="task-description" class="description"></p>
+      <details>
+        <summary>Пример</summary>
+        <pre id="task-examples">—</pre>
+      </details>
+    </section>
+
+    <section class="editor">
+      <label for="code-input">Твоё решение</label>
+      <textarea
+        id="code-input"
+        spellcheck="false"
+        placeholder="// Напиши код здесь…"
+      ></textarea>
+      <div class="actions">
+        <button id="check-btn" class="primary">Проверить решение</button>
+        <button id="hint-btn" class="secondary">Подсказка</button>
+      </div>
+    </section>
+
+    <section id="feedback" class="card">
+      <h2 id="feedback-title">Обратная связь</h2>
+      <div id="feedback-body" class="markdown"></div>
+    </section>
+
+    <section class="card">
+      <h2>Подсказки</h2>
+      <ol id="hints-list" class="hints"></ol>
+    </section>
+
+    <p id="status" class="status" data-kind="info"></p>
+  </main>
+
+  <!-- Персонаж-помощник Снейки -->
+  <aside id="snake" class="snake" data-state="happy" aria-live="polite">
+    <div class="snake-bubble" id="snake-bubble">Привет!</div>
+    <button class="snake-stage" type="button" title="Кликни — сменить эмоцию">
+      <svg class="snake-svg" viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Декорации: звёздочки (correct) -->
+        <g class="decor decor-correct">
+          <path class="star" d="M30 40 L33 47 L41 47 L35 52 L37 60 L30 55 L23 60 L25 52 L19 47 L27 47 Z"/>
+          <path class="star" d="M188 30 L191 37 L199 37 L193 42 L195 50 L188 45 L181 50 L183 42 L177 37 L185 37 Z"/>
+          <path class="star" d="M195 110 L198 117 L206 117 L200 122 L202 130 L195 125 L188 130 L190 122 L184 117 L192 117 Z"/>
+        </g>
+        <!-- Декорации: капли пота (wrong) -->
+        <g class="decor decor-wrong">
+          <path class="drop" d="M55 25 Q60 35 55 40 Q50 35 55 25 Z"/>
+          <path class="drop" d="M165 35 Q170 45 165 50 Q160 45 165 35 Z"/>
+        </g>
+
+        <!-- Хвост -->
+        <path class="tail"
+          d="M110 140 Q70 170 110 200 Q150 230 110 260"
+          fill="none" stroke-width="34" stroke-linecap="round"/>
+        <path class="belly"
+          d="M110 160 Q92 185 110 210 Q128 230 110 255"
+          fill="none" stroke-width="14" stroke-linecap="round"/>
+
+        <!-- Голова -->
+        <ellipse class="head" cx="110" cy="85" rx="58" ry="52"/>
+        <!-- Щёчки (румяна) -->
+        <ellipse class="cheek" cx="72" cy="100" rx="9" ry="5"/>
+        <ellipse class="cheek" cx="148" cy="100" rx="9" ry="5"/>
+
+        <!-- Шляпа (цилиндр) -->
+        <rect class="hat-top" x="62" y="22" width="96" height="38" rx="3"/>
+        <rect class="hat-band" x="62" y="52" width="96" height="8"/>
+        <ellipse class="hat-brim" cx="110" cy="62" rx="62" ry="7"/>
+
+        <!-- Очки -->
+        <g class="glasses">
+          <circle class="lens" cx="86" cy="86" r="16"/>
+          <circle class="lens" cx="134" cy="86" r="16"/>
+          <line class="bridge" x1="102" y1="86" x2="118" y2="86"/>
+        </g>
+
+        <!-- Брови (3 варианта) -->
+        <g class="brows brows-default">
+          <line x1="78" y1="68" x2="94" y2="68"/>
+          <line x1="126" y1="68" x2="142" y2="68"/>
+        </g>
+        <g class="brows brows-correct">
+          <line x1="78" y1="64" x2="94" y2="60"/>
+          <line x1="126" y1="60" x2="142" y2="64"/>
+        </g>
+        <g class="brows brows-wrong">
+          <line x1="78" y1="62" x2="94" y2="70"/>
+          <line x1="126" y1="70" x2="142" y2="62"/>
+        </g>
+
+        <!-- Глаза (3 варианта) -->
+        <g class="eyes eyes-default">
+          <circle cx="86" cy="86" r="4.5"/>
+          <circle cx="134" cy="86" r="4.5"/>
+          <circle class="sparkle" cx="88" cy="84" r="1.4"/>
+          <circle class="sparkle" cx="136" cy="84" r="1.4"/>
+        </g>
+        <g class="eyes eyes-correct">
+          <path d="M76 86 Q86 76 96 86" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M124 86 Q134 76 144 86" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <g class="eyes eyes-wrong">
+          <line x1="80" y1="80" x2="92" y2="92" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="92" y1="80" x2="80" y2="92" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="128" y1="80" x2="140" y2="92" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="140" y1="80" x2="128" y2="92" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+
+        <!-- Рот (3 варианта) -->
+        <g class="mouth mouth-default">
+          <path d="M95 112 Q110 122 125 112" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <g class="mouth mouth-correct">
+          <path d="M88 108 Q110 132 132 108 Q110 122 88 108 Z"/>
+          <path d="M104 118 Q110 126 116 118" fill="#FF6B7E" stroke="none"/>
+        </g>
+        <g class="mouth mouth-wrong">
+          <ellipse cx="110" cy="115" rx="12" ry="9"/>
+          <path d="M104 113 L116 117" stroke-width="1.5"/>
+          <text x="110" y="138" text-anchor="middle" font-size="14" font-weight="bold" fill="#6CCB77">шшш</text>
+        </g>
+      </svg>
+    </button>
+  </aside>
+
+  <!-- Порядок важен: config → ai → app -->
+  <script src="js/config.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/snake.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
